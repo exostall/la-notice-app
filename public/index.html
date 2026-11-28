@@ -1277,7 +1277,7 @@ let chT=0, lastTap=null, tapT=0;
 function chrome(on,auto){clearTimeout(chT); $('fiche').classList.toggle('chromeoff',!on); if(on&&auto&&phone())chT=setTimeout(()=>$('fiche').classList.add('chromeoff'),3500)}
 function openFiche(f){
   F=f; idx=0; overview=false; why=false; first=true; ovY=0;
-  if(WHITE_BG.has(f.id))$('fiche').setAttribute('data-white','');else $('fiche').removeAttribute('data-white');
+  if(WHITE_BG.has(f.id))$('fiche').setAttribute('data-white','');else $('fiche').removeAttribute('data-white'); themeBar('fiche');
   const [W,H]=f.size;
   sheet.style.width=W+'px'; sheet.style.height=H+'px';
   const rb=tiled(f.recto); rb.id='rectoBox'; rb.style.paddingTop=(rb.dataset.ratio*100)+'%'; $('rectoBox').replaceWith(rb);
@@ -1488,7 +1488,10 @@ function deviceId(){let d='';try{d=localStorage.getItem('notice-device')||''}cat
 let ME=null, accepted=false, KICK='';
 const MSG={other_device:'Votre compte vient d’être ouvert sur un autre appareil. Un seul appareil peut être connecté à la fois.',
   not_approved:'Cette adresse n’est pas encore autorisée. Demandez votre accès à La Notice avec l’adresse e-mail de votre compte Google.',not_signed_in:'Session expirée, reconnectez-vous.',invite_invalid:'Cette invitation n’est plus valable (déjà utilisée ou expirée). Demandez-en une nouvelle à La Notice.'};
-function show(v){['login','invite','install','home','fiche','cgu'].forEach(id=>$(id).hidden=id!==v)}
+function show(v){['login','invite','install','home','fiche','cgu'].forEach(id=>$(id).hidden=id!==v); themeBar(v)}
+/* barres système (haut, côté) : même couleur que la page, pour ne voir que l'étape */
+function themeBar(v){const m=document.querySelector('meta[name=theme-color]'); if(!m)return;
+  m.content=v==='fiche'?(getComputedStyle($('fiche')).getPropertyValue('--paper').trim()||'#F1F0EC'):'#EEF2F5'}
 async function kick(reason){KICK=MSG[reason]||'';ME=null;try{await sb.auth.signOut({scope:'local'})}catch(_){}location.hash='';route()}
 async function token(){const {data}=await sb.auth.getSession();return data.session&&data.session.access_token}
 async function api(fiche,log){
