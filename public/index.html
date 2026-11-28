@@ -102,33 +102,31 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   .iconbtn,.pill{height:40px}
   .iconbtn{width:40px}
 }
-/* téléphone tactile : un balayage suffit, les points indiquent la progression */
+/* téléphone / tablette tactile (portrait et paysage) : l'étape prend tout l'écran.
+   On ne garde que les points, la pastille du chat et, au toucher, les boutons de retour. Pincer = zoomer, balayer = changer d'étape. */
 @media (hover:none) and (pointer:coarse){
+  #fiche{display:block;padding:0;background:var(--paper)}
+  .stage{position:absolute;border:0;border-radius:0;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .zoom,.backov,.hint,.cap,#fsBtn,#ovBtn{display:none!important}
+  @media (orientation:portrait){.hint{display:block!important;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 40px);
+    max-width:calc(100vw - 28px);margin:0;padding:7px 14px;border-radius:14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    color:var(--muted);font-size:12.5px;line-height:1.35;transition:opacity .25s;pointer-events:none}}
+  #fiche.chromeoff .hint{opacity:0}
   .bottom .nb,.count{display:none}
-  .bottom{justify-content:center}
-  .dots{gap:7px;padding:6px 8px}
-  .dots i{width:9px;height:9px;border-radius:50%}
-}
-/* téléphone en paysage : l'image prend tout l'écran, les commandes se glissent dans les marges */
-@media (max-height:520px) and (pointer:coarse){
-  #fiche{display:block;padding:0}
-  .stage{position:absolute;inset:0;border:0;border-radius:0}
-  .top{position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));
-    flex-direction:column;align-items:stretch;gap:5px;min-height:0;width:auto;pointer-events:none}
+  .top{position:absolute;z-index:6;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));flex-direction:row;align-items:center;gap:8px;
+    min-height:0;width:auto;pointer-events:none;transition:opacity .25s}
   .top>*{pointer-events:auto}
-  .cap{display:none}
-  .top .iconbtn,.top .pill{height:32px;border-radius:10px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .top .iconbtn{width:32px}
-  .top .iconbtn svg{width:17px;height:17px}
-  .top .pill{padding:0 8px;font-size:11.5px;justify-content:center;min-width:72px}
+  .top .iconbtn,.top .pill{height:36px;border-radius:12px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .top .iconbtn{width:36px}
+  .top .iconbtn svg{width:18px;height:18px}
+  .top .pill{padding:0 12px;font-size:12.5px;justify-content:center}
   .top .pill[aria-pressed="true"]{background:var(--accent)}
-  .zoom{right:max(6px,env(safe-area-inset-right));bottom:6px;gap:5px}
-  .zoom button{width:34px;height:34px;font-size:19px;border-radius:10px;background:rgba(255,255,255,.82)}
-  .bottom{position:absolute;z-index:6;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));pointer-events:none}
+  #fiche.chromeoff .top,#fiche.chromeoff .top>*{opacity:0;pointer-events:none}
+  .bottom{position:absolute;z-index:6;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));padding:0;pointer-events:none;justify-content:center}
   .mid{pointer-events:auto}
-  .dots{background:rgba(255,255,255,.7);border-radius:12px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:5px 8px;gap:8px}
-  .dots i{width:8px;height:8px}
-  .hint{display:none}
+  .dots{background:rgba(255,255,255,.7);border-radius:12px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:5px 9px;gap:8px}
+  .dots i{width:8px;height:8px;border-radius:50%}
+  .recto{padding-top:52px}
 }
 .dots i{cursor:pointer}
 @media (max-width:560px) and (min-height:521px){.top{flex-wrap:wrap;row-gap:6px}.cap{order:3;flex-basis:100%}.top .pill{margin-left:auto}.top .pill+.pill{margin-left:0}}
@@ -136,7 +134,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media (prefers-reduced-motion:reduce){.veil,.frame,.badges{transition:none}}
 
 /* ---------- Protection du contenu ---------- */
-.wm{position:fixed;inset:0;z-index:40;pointer-events:none;background-repeat:repeat}
 body.veil .view{filter:blur(26px) saturate(.6)}
 .veilmsg{position:fixed;inset:0;z-index:45;display:none;place-items:center;text-align:center;padding:24px;color:var(--fg);font-weight:600}
 body.veil .veilmsg{display:grid}
@@ -231,14 +228,11 @@ body.askopen #askOpen{background:var(--accent);color:var(--accent-fg)}
 .asknote{position:absolute;right:14px;top:calc(100% + 6px);margin:0;font-size:11.5px;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 .askbar.open .asknote{opacity:1}
 #fiche:has(.askbar.open) .hint{opacity:0}   /* la mention « aucune donnée de patient » prend la place de l'aide */
-@media (max-height:520px){
-  .askbar{left:max(14px,env(safe-area-inset-left));right:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 6px);width:46px}
+@media (hover:none) and (pointer:coarse){
+  .askbar{right:max(10px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px);width:46px}
   .askbar.open{width:min(480px,calc(100vw - 28px))}
   .askpill,.askbar:not(.open) .askpill{height:46px}.askbar:not(.open) .askpill{width:46px}
-  .asknote{right:auto;left:14px}
 }
-/* téléphone / tablette : pas de bouton « Suivant », la pastille se range à droite des points de progression */
-@media (hover:none) and (pointer:coarse) and (min-height:521px){#fiche .bottom{padding-right:80px}}
 /* le symbole remue légèrement toutes les 5 s pour signaler le chat */
 @keyframes askwig{0%,16%,100%{transform:none}3%{transform:rotate(-16deg) scale(1.12)}6%{transform:rotate(13deg) scale(1.12)}9%{transform:rotate(-8deg) scale(1.06)}12%{transform:rotate(4deg)}}
 body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-out 2s infinite;transform-origin:50% 55%}
@@ -250,6 +244,7 @@ body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-o
 @keyframes finIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes finUp{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
 @media (max-width:560px){.fin{inset:0;width:auto;height:auto;border:0;border-radius:0;animation-name:finUp}}
+@media (hover:none) and (pointer:coarse) and (min-width:561px){.fin{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));height:auto}}
 .finh{flex:none;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px 10px 6px;
   background:linear-gradient(180deg,rgba(29,111,181,.2),rgba(29,111,181,.04) 80%,rgba(29,111,181,0));border-bottom:1px solid var(--line)}
 .fint{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
@@ -389,7 +384,6 @@ body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-o
   </div>
 </section>
 
-<div class="wm" id="wm" aria-hidden="true"></div>
 <div class="veilmsg" id="veilmsg"><span>Contenu masqué · touchez pour revenir</span></div>
 <div class="modal" id="adm" hidden>
   <div class="box adm" role="dialog" aria-modal="true" aria-labelledby="admT">
@@ -1255,8 +1249,12 @@ let F=null, idx=0, overview=true, why=false, first=true, ovY=0;
 /* ---------- Fiche ---------- */
 const sheet=$('sheet'), stage=$('stage'), ovl=$('ovl');
 function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+const phone=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
+let chT=0, lastTap=null, tapT=0;
+/* téléphone : les boutons (retour, le pourquoi) se montrent quelques secondes puis s'effacent ; un toucher les rappelle */
+function chrome(on,auto){clearTimeout(chT); $('fiche').classList.toggle('chromeoff',!on); if(on&&auto&&phone())chT=setTimeout(()=>$('fiche').classList.add('chromeoff'),3500)}
 function openFiche(f){
-  F=f; idx=0; overview=true; why=false; first=true; ovY=0;
+  F=f; idx=0; overview=false; why=false; first=true; ovY=0;
   if(WHITE_BG.has(f.id))$('fiche').setAttribute('data-white','');else $('fiche').removeAttribute('data-white');
   const [W,H]=f.size;
   sheet.style.width=W+'px'; sheet.style.height=H+'px';
@@ -1278,6 +1276,7 @@ function openFiche(f){
   $('dots').innerHTML='';f.steps.forEach((st,i)=>{const d=document.createElement('i');d.title=st.t||'';d.onclick=()=>go(i);$('dots').appendChild(d)});
   $('home').hidden=true; $('fiche').hidden=false;
   requestAnimationFrame(()=>{render(false);ui()});
+  chrome(true,true);
 }
 
 function stageWH(){return [stage.clientWidth,stage.clientHeight]}
@@ -1307,8 +1306,7 @@ function render(animate){
   sheet.classList.toggle('ov',overview);
   sheet.querySelectorAll('.lyr.ly').forEach(im=>im.classList.toggle('on',+im.dataset.step===idx));
   free=null; $('zReset').hidden=true; sheet.classList.remove('free');
-  const land=matchMedia('(max-height:520px) and (pointer:coarse)').matches;
-  const cam=overview?ovCam():(land?fit(r,8,78):fit(r,24));
+  const cam=overview?ovCam():(phone()?fit(r,18,4):fit(r,24));      /* téléphone : l'étape remplit l'écran */
   moveTo(cam,animate);
   /* flèche « vue d'ensemble » au coin supérieur droit du cadre zoomé */
   const bo=$('backov'), [SW2,SH2]=stageWH();
@@ -1336,7 +1334,7 @@ function setOverview(v){if(why){why=false}if(v&&F){const r=F.steps[idx].r;ovY=(r
 $('prev').onclick=()=>overview?null:go(idx-1);
 $('next').onclick=()=>overview?go(0):go(idx+1);
 $('ovBtn').onclick=()=>setOverview(true);
-$('whyBtn').onclick=()=>{why=!why;if(!why){first=true;render(false)}else $('recto').scrollTop=0;ui()};
+$('whyBtn').onclick=()=>{why=!why;if(!why){first=true;render(false)}else $('recto').scrollTop=0;ui();chrome(true,!why)};
 $('back').onclick=()=>{location.hash=''};
 $('backov').addEventListener('pointerdown',e=>e.stopPropagation());
 $('backov').addEventListener('pointerup',e=>e.stopPropagation());
@@ -1417,6 +1415,12 @@ function endPtr(e){
 stage.addEventListener('pointercancel',e=>{endPtr(e);sx=null;drag=null});
 stage.addEventListener('pointerup',e=>{
   if(endPtr(e)||sx===null||why)return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null; drag=null;
+  if(phone()&&!moved&&Math.hypot(dx,dy)<10){            /* téléphone : un toucher montre/masque les boutons, deux touchers zooment */
+    const now=Date.now();
+    if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<48){clearTimeout(tapT); lastTap=null; free?applyCam(null,true):zoomAt(2.2,e.clientX,e.clientY,true); return}
+    lastTap={t:now,x:e.clientX,y:e.clientY}; clearTimeout(tapT);
+    tapT=setTimeout(()=>{lastTap=null; chrome($('fiche').classList.contains('chromeoff'),true)},320); return;
+  }
   if(free){ if(!moved&&!overview){} return }            /* zoom libre : on se déplace, on ne change pas de séquence */
   if(!overview&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){go(idx+(dx<0?1:-1));return}
   if(overview&&!ovCam().pan&&dx<-40&&Math.abs(dx)>Math.abs(dy)*1.2){go(0);return}
@@ -1441,15 +1445,7 @@ addEventListener('keydown',e=>{
 /* ---------- Protection du contenu ---------- */
 let VIEWER='';                         /* nom et e-mail du dentiste connecté */
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
-function drawWatermark(){
-  const l1='LA NOTICE · Léa Massé & Florian Saysset', l2=(VIEWER?VIEWER+' · ':'')+'consulté le '+stamp();
-  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260"><g transform="rotate(-28 210 130)" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" fill="rgba(20,35,47,0.10)">'
-   +'<text x="210" y="122" font-size="17" font-weight="700" letter-spacing="1.5">'+esc(l1)+'</text>'
-   +'<text x="210" y="146" font-size="13">'+esc(l2)+'</text></g></svg>';
-  $('wm').style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';
-}
-drawWatermark(); setInterval(drawWatermark,60000);
+function drawWatermark(){}   /* filigrane retiré : MVP entre amis dentistes */
 ['contextmenu','dragstart','selectstart','copy','cut'].forEach(t=>addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#cgu .doc, input, textarea')))e.preventDefault()},true));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&(k==='p'||k==='s')){e.preventDefault();e.stopPropagation()}},true);
 addEventListener('beforeprint',()=>document.body.classList.add('veil'));
@@ -1633,7 +1629,7 @@ function suggestions(){
 }
 function placeBar(){
   const b=$('askBar'); if(!b||$('fiche').hidden)return;
-  if(matchMedia('(max-height:520px)').matches){b.style.right=b.style.bottom='';return}
+  if(phone()){b.style.right=b.style.bottom='';return}   /* téléphone : la pastille est en bas à droite, posée par le CSS */
   const n=$('next').getBoundingClientRect(), bt=document.querySelector('#fiche .bottom').getBoundingClientRect(), H=b.querySelector('.askpill').offsetHeight||52;
   if(n.width>0){b.style.right=Math.round(innerWidth-n.left+10)+'px'; b.style.bottom=Math.round(innerHeight-(n.top+n.height/2)-H/2)+'px'}   /* à gauche de Commencer / Suivant */
   else{b.style.right='14px'; b.style.bottom=Math.round(innerHeight-(bt.top+bt.height/2)-H/2)+'px'}                                              /* téléphone : à droite des points */
