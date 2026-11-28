@@ -1557,8 +1557,8 @@ setInterval(async()=>{ if(!ME||document.hidden)return; const id=F?F.id:FICHES[0]
 /* plein écran (hors application installée) */
 const de=document.documentElement, canFull=!!(de.requestFullscreen||de.webkitRequestFullscreen);
 const isApp=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
-function goFull(){ if(!canFull||isApp()||document.fullscreenElement)return; try{(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(_){} }
-$('fsBtn').hidden=!canFull||isApp();
+function goFull(){ if(!canFull||isApp()||matchMedia('(hover:none) and (pointer:coarse)').matches||document.fullscreenElement)return; try{(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'})}catch(_){} }
+$('fsBtn').hidden=!canFull||isApp()||matchMedia('(hover:none) and (pointer:coarse)').matches;
 $('fsBtn').onclick=()=>{ if(document.fullscreenElement)document.exitFullscreen(); else goFull() };
 
 /* installation obligatoire sur téléphone et tablette (l'ordinateur reste libre) */
