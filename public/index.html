@@ -108,9 +108,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   #fiche{display:block;padding:0;background:var(--paper)}
   .stage{position:absolute;border:0;border-radius:0;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .zoom,.backov,.hint,.cap,#fsBtn,#ovBtn{display:none!important}
-  @media (orientation:portrait){.hint{display:block!important;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 40px);
-    max-width:calc(100vw - 28px);margin:0;padding:7px 14px;border-radius:14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    color:var(--muted);font-size:12.5px;line-height:1.35;transition:opacity .25s;pointer-events:none}}
+
   #fiche.chromeoff .hint{opacity:0}
   .bottom .nb,.count{display:none}
   .top{position:absolute;z-index:6;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));flex-direction:row;align-items:center;gap:8px;
@@ -237,6 +235,29 @@ body.askopen #askOpen{background:var(--accent);color:var(--accent-fg)}
 @keyframes askwig{0%,16%,100%{transform:none}3%{transform:rotate(-16deg) scale(1.12)}6%{transform:rotate(13deg) scale(1.12)}9%{transform:rotate(-8deg) scale(1.06)}12%{transform:rotate(4deg)}}
 body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-out 2s infinite;transform-origin:50% 55%}
 
+
+/* invitation à tourner le téléphone : en portrait, l'étape est plus petite qu'en paysage */
+.rot{display:none}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait){
+  .rot{display:flex;position:absolute;right:-2px;top:-30px;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;
+    background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(14,22,29,.3);pointer-events:none;animation:rotpop 6s ease-in-out 1.5s infinite}
+  .rot svg{width:17px;height:17px;overflow:visible}
+  .rot .ph{transform-box:fill-box;transform-origin:50% 50%;animation:rotph 6s ease-in-out 1.5s infinite}
+  body.askopen .rot,.askbar.open .rot{display:none}
+}
+@keyframes rotph{0%,12%{transform:rotate(0)}32%,70%{transform:rotate(-90deg)}90%,100%{transform:rotate(0)}}
+@keyframes rotpop{0%,100%{transform:scale(1)}16%{transform:scale(1.14)}30%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.rot,.rot .ph{animation:none!important}}
+/* chat sur téléphone : le panneau suit la zone réellement visible (au-dessus du clavier) */
+@media (hover:none) and (pointer:coarse){
+  .fin{top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important}
+}
+@media (hover:none) and (pointer:coarse) and (min-width:561px){
+  .fin{top:calc(var(--vvt,0px) + 8px)!important;height:calc(var(--vvh,100dvh) - 16px)!important}
+}
+body.kbd #askStep,body.kbd .welcome{display:none}
+body.kbd .finh{padding-top:6px;padding-bottom:6px}
+
 /* panneau de conversation */
 .fin{position:fixed;z-index:50;right:max(20px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 88px);width:min(404px,calc(100vw - 24px));
   height:min(668px,calc(100vh - 120px));height:min(668px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);color:var(--fg);
@@ -356,7 +377,7 @@ body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-o
 <section class="view" id="home" hidden aria-label="Accueil">
   <div class="brand">
     <h1>La Notice</h1>
-    <div class="who"><span id="whoName"></span><button type="button" id="qBtn" hidden>Questions</button><button type="button" id="admBtn" hidden>Invitations</button><button type="button" id="logout">Se déconnecter</button></div>
+    <div class="who"><span id="whoName"></span><button type="button" id="qBtn" hidden style="display:none!important">Questions</button><button type="button" id="admBtn" hidden>Invitations</button><button type="button" id="logout">Se déconnecter</button></div>
   </div>
   <div id="groups"></div>
   <div class="foot"><a href="#cgu">Conditions d'utilisation</a><span>© La Notice · Léa Massé &amp; Florian Saysset</span></div>
@@ -469,6 +490,7 @@ body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-o
   </div>
   <p class="hint" id="hint"></p>
   <div class="askbar" id="askBar">
+    <span class="rot" id="rotHint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="ph" x="8" y="3.5" width="8" height="13" rx="1.8"/><path d="M5 20.2c3.6 2.2 9.4 2.2 13.6-.6"/><path d="M16.6 17.6l2.2 2.4-3.1.9"/></svg></span>
     <form class="askpill" id="askBarForm" autocomplete="off">
       <button class="askav" id="askOpen" type="button" aria-label="Ouvrir la conversation" data-ico="chat"></button>
       <span class="askfield"><input id="askBarIn" type="text" maxlength="600" placeholder="Posez votre question…" aria-label="Poser une question sur cette fiche" enterkeyhint="send"></span>
@@ -1635,6 +1657,10 @@ function placeBar(){
   else{b.style.right='14px'; b.style.bottom=Math.round(innerHeight-(bt.top+bt.height/2)-H/2)+'px'}                                              /* téléphone : à droite des points */
 }
 const askRefresh=placeBar;
+/* zone visible (le clavier la réduit) → variables CSS utilisées par le panneau du chat */
+function vvSync(){const v=window.visualViewport; if(!v)return; const r=document.documentElement.style;
+  r.setProperty('--vvh',v.height+'px'); r.setProperty('--vvt',v.offsetTop+'px'); document.body.classList.toggle('kbd',v.height<300); if(!$('ask').hidden)toEnd()}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvSync); visualViewport.addEventListener('scroll',vvSync)} vvSync();
 addEventListener('resize',placeBar); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeBar);
 new MutationObserver(askRefresh).observe($('ttl'),{childList:true,characterData:true,subtree:true});
 
@@ -1659,7 +1685,7 @@ function openAsk(focus){
   if(askFiche!==F.id){chat=[]; $('askLog').textContent=''; askFiche=F.id; welcome()}
   $('askStep').textContent='Fiche '+F.id+' · '+F.title+(curStep()?' · '+curStep():'');
   if($('ask').hidden){document.body.classList.add('askopen'); $('ask').hidden=false; askMine(); toEnd()}
-  if(focus)setTimeout(()=>$('askIn').focus(),80);
+  if(focus){$('askIn').focus({preventScroll:true}); setTimeout(()=>{$('askIn').focus({preventScroll:true}); toEnd()},120)}
 }
 function closeAsk(){ $('ask').hidden=true; document.body.classList.remove('askopen') }
 
@@ -1731,7 +1757,7 @@ const collapseBar=()=>{$('askBar').classList.remove('open'); if(document.activeE
 $('askOpen').onclick=()=>{
   if(!$('ask').hidden){closeAsk(); return}
   if($('askBar').classList.contains('open')){collapseBar(); return}
-  if(F&&askFiche===F.id&&chat.length){openAsk(true); return}
+  if(phone()||(F&&askFiche===F.id&&chat.length)){openAsk(true); return}
   $('askBar').classList.add('open'); $('askBarIn').focus();
 };
 $('askAv').onclick=closeAsk;
