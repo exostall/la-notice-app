@@ -239,9 +239,9 @@ body:not(.askopen) .askbar:not(.open) #askOpen svg{animation:askwig 5s ease-in-o
 /* invitation à tourner le téléphone : en portrait, l'étape est plus petite qu'en paysage */
 .rot{display:none}
 @media (hover:none) and (pointer:coarse) and (orientation:portrait){
-  .rot{display:flex;position:absolute;right:-2px;top:-30px;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;
+  .rot{display:flex;position:fixed;left:calc(50% - 25px);top:calc(max(8px,env(safe-area-inset-top)) + 22vh);width:50px;height:50px;border-radius:50%;align-items:center;justify-content:center;
     background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(14,22,29,.3);pointer-events:none;animation:rotpop 6s ease-in-out 1.5s infinite}
-  .rot svg{width:17px;height:17px;overflow:visible}
+  .rot svg{width:30px;height:30px;overflow:visible}
   .rot .ph{transform-box:fill-box;transform-origin:50% 50%;animation:rotph 6s ease-in-out 1.5s infinite}
   body.askopen .rot,.askbar.open .rot{display:none}
 }
