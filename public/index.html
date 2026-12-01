@@ -44,6 +44,29 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .card .lbl{font-size:13px;font-weight:600;padding:0 2px}
 .card .lbl small{display:block;font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--muted)}
 
+/* accueil par parties (cartes carrées, 2 colonnes) */
+.eyebrow{margin:6px 0 0;font-family:var(--font-mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
+.hh{margin:2px 0 14px;font-size:clamp(26px,6.5vw,34px);letter-spacing:-.025em;line-height:1.1}
+.pgrid{max-width:900px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:720px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pcard{display:flex;flex-direction:column;text-align:left;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  transition:transform .2s ease, box-shadow .2s ease}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,35,47,.13)}
+.pcard .pic{position:relative;aspect-ratio:1/1;background:var(--paper);border-bottom:1px solid var(--line)}
+.pcard .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;padding:9%;box-sizing:border-box}
+.pcard .txt{padding:10px 12px 13px;display:flex;flex-direction:column;gap:4px}
+.pcard small{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pcard b{font-size:14px;line-height:1.25;font-weight:650}
+.pcard .n{font-family:var(--font-mono);font-size:11px;color:var(--accent)}
+.soon{margin:30px 0 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.pcard.off{background:transparent;border-style:dashed;cursor:default;box-shadow:none;transform:none}
+.pcard.off .pic{background:transparent;border-bottom:0;aspect-ratio:auto;height:auto;padding:12px 12px 0}
+.pcard.off .num{display:grid;width:30px;height:30px;border-radius:9px;background:var(--bg);color:var(--muted);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pcard.off b{color:var(--muted)}
+.pcard.off .n{color:var(--muted)}
+.back{align-self:flex-start;border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:4px 0}
+
 /* ---------- Fiche ---------- */
 #fiche{gap:8px}
 #fiche[data-white]{--paper:#FFFFFF}
@@ -1249,24 +1272,57 @@ const NS='http://www.w3.org/2000/svg';
 let F=null, idx=0, overview=true, why=false, first=true, ovY=0;
 
 /* ---------- Accueil ---------- */
-(function buildHome(){
-  const groups={};
-  FICHES.forEach(f=>(groups[f.group]=groups[f.group]||[]).push(f));
-  Object.entries(groups).forEach(([g,list])=>{
-    const sec=document.createElement('div');sec.className='group';
-    sec.innerHTML='<h2></h2><div class="grid"></div>';sec.querySelector('h2').textContent=g;
-    list.forEach(f=>{
-      const b=document.createElement('button');b.type='button';b.className='card';
-      b.innerHTML='<div class="pic"><img alt=""></div><div class="lbl"></div>';
-      b.querySelector('img').src='v/f'+f.id+'.webp';
-      const l=b.querySelector('.lbl');l.textContent=f.title;const s=document.createElement('small');s.textContent=f.label;l.prepend(s);
+const PARTS=[
+ {n:1,t:'Penser avant de préparer'},{n:2,t:'Thérapeutiques pré-restauratrices'},{n:3,t:'Restaurer en direct'},
+ {n:4,t:'Restaurations adhésives indirectes',ids:['33','34','35']},{n:5,t:'Les bridges collés',ids:['38','39d','39z']},
+ {n:6,t:'Restaurations périphériques'},{n:7,t:'Dent fortement délabrée'},{n:8,t:'Réhabilitations globales'}];
+function fichesOf(P){return (P.ids||[]).map(id=>FICHES.find(f=>f.id===id)).filter(Boolean)}
+function pic(f){const d=document.createElement('div');d.className='pic';const i=document.createElement('img');i.alt='';i.src='v/f'+f.id+'.webp';d.appendChild(i);if(WHITE_BG.has(f.id))d.style.background='#fff';return d}
+function renderHome(partNo){
+  const box=$('groups'); box.textContent='';
+  const P=partNo&&PARTS.find(x=>x.n===partNo&&fichesOf(x).length);
+  if(P){
+    const bk=document.createElement('button');bk.type='button';bk.className='back';bk.textContent='← Accueil';bk.onclick=()=>{location.hash=''};box.appendChild(bk);
+    const e=document.createElement('p');e.className='eyebrow';e.textContent='Partie '+P.n;box.appendChild(e);
+    const h=document.createElement('h2');h.className='hh';h.textContent=P.t;box.appendChild(h);
+    const g=document.createElement('div');g.className='pgrid';
+    fichesOf(P).forEach(f=>{
+      const b=document.createElement('button');b.type='button';b.className='pcard';
+      b.appendChild(pic(f));
+      const t=document.createElement('div');t.className='txt';
+      const sm=document.createElement('small');sm.textContent=f.label;const bb=document.createElement('b');bb.textContent=f.title;
+      t.append(sm,bb);b.appendChild(t);
       b.onclick=()=>{goFull();location.hash='fiche-'+f.id};
-      if(WHITE_BG.has(f.id)){const pc=b.querySelector('.pic');if(pc)pc.style.background='#fff'}
-      sec.querySelector('.grid').appendChild(b);
+      g.appendChild(b);
     });
-    $('groups').appendChild(sec);
+    box.appendChild(g); return;
+  }
+  const e=document.createElement('p');e.className='eyebrow';e.textContent='Gradient thérapeutique';box.appendChild(e);
+  const h=document.createElement('h2');h.className='hh';h.textContent='Choisir ta fiche';box.appendChild(h);
+  const g=document.createElement('div');g.className='pgrid';
+  PARTS.filter(x=>fichesOf(x).length).forEach(P=>{
+    const L=fichesOf(P);
+    const b=document.createElement('button');b.type='button';b.className='pcard';
+    b.appendChild(pic(L[0]));
+    const t=document.createElement('div');t.className='txt';
+    const sm=document.createElement('small');sm.textContent='Partie '+P.n;const bb=document.createElement('b');bb.textContent=P.t;
+    const n=document.createElement('span');n.className='n';n.textContent=L.length+(L.length>1?' fiches':' fiche');
+    t.append(sm,bb,n);b.appendChild(t);
+    b.onclick=()=>{ if(L.length===1){goFull();location.hash='fiche-'+L[0].id} else location.hash='partie-'+P.n };
+    g.appendChild(b);
   });
-})();
+  box.appendChild(g);
+  const so=document.createElement('p');so.className='soon';so.textContent='Prochainement';box.appendChild(so);
+  const g2=document.createElement('div');g2.className='pgrid';
+  PARTS.filter(x=>!fichesOf(x).length).forEach(P=>{
+    const b=document.createElement('div');b.className='pcard off';
+    b.innerHTML='<div class="pic"><span class="num"></span></div><div class="txt"><small></small><b></b><span class="n">Bientôt</span></div>';
+    b.querySelector('.num').textContent=P.n;b.querySelector('small').textContent='Partie '+P.n;b.querySelector('b').textContent=P.t;
+    g2.appendChild(b);
+  });
+  box.appendChild(g2);
+}
+renderHome();
 
 /* ---------- Fiche ---------- */
 const sheet=$('sheet'), stage=$('stage'), ovl=$('ovl');
@@ -1823,7 +1879,7 @@ function route(){
   gate();
   const m=location.hash.match(/^#fiche-(\w+)$/), f=m&&accepted&&FICHES.find(x=>x.id===m[1]);
   if(f){ if(!F||F.id!==f.id||$('fiche').hidden){show('home');openSecure(f)} }
-  else {show('home');F=null}
+  else {show('home');F=null; const pm=location.hash.match(/^#partie-(\d+)$/); renderHome(pm?+pm[1]:0); $('home').scrollTop=0}
 }
 addEventListener('hashchange',route);
 (async()=>{
